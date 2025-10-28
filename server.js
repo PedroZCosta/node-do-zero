@@ -1,0 +1,67 @@
+// import { createServer } from 'node:http'
+// import {} from 'node:fs'
+
+// const server = createServer ((request, response) => { //request serve para receber as requisicoes e o responser para responder
+//     response.write("testa") // 
+
+//     return response.end() // termina a requisicao
+// })
+
+// server.listen(3333)
+
+
+import { fastify } from 'fastify'
+import { DatabaseMemory } from './database-memory.js'
+
+const server = fastify()
+
+const database = new DatabaseMemory()
+
+// Route Prameter
+
+server.post('/videos', (request, reply) => {
+    const { title, description, duration } = request.body
+    
+    database.create({
+        title,
+        description,
+        duration,
+    })
+
+    return reply.status(201).send()
+})
+
+server.get('/videos', (request) => {
+    const search = request.query.search
+
+    const videos = database.list(search)
+
+    return videos
+})
+
+server.put('/videos/:id', (request, reply) => {
+    const videoID = request.params.id
+    const { title, description, duration } = request.body
+
+    database.update(videoID, { 
+        title,
+        description,
+        duration,}, 
+    )
+
+    return reply.status(204).send()
+})
+
+server.delete('/videos/:id', (request, reply) => {
+    const videoID = request.params.id
+
+    database.delete(videoID)
+
+    return reply.status(204).send()
+
+})
+
+
+server.listen({
+    port: 3333
+})
