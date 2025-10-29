@@ -1,33 +1,47 @@
 import { randomUUID } from "node:crypto"
+import { sql } from './db.js';
 
 export class DatabasePostgres {
-
     async list(search) {
-        let videos
+        let result;
+      
         if (search) {
-            videos = await sql`select * from videos where title ilike ${'%'+search+'%'}`
-        }else{
-            videos = await sql`select * from videos`
+          result = await sql`
+            SELECT * FROM videos 
+            WHERE title ILIKE ${'%' + search + '%'}
+          `;
+        } else {
+          result = await sql`SELECT * FROM videos`;
         }
+      
+        return result; 
+      }
 
-        return videos
+  async create(table, data) {
+    const { title, description, duration } = data;
+
+    if (!title || !description || !duration) {
+      throw new Error('Invalid data');
     }
 
-    async create(video){
-        const videoId = randomUUID()
+    // use template literal com sql`
+    await sql`
+    INSERT INTO videos (title, description, duration)
+    VALUES (${title}, ${description}, ${duration})
+  `;
+  }
 
-        const { title, description, duration } = video
+  async update(id, video) {
+    await sql`
+      UPDATE videos 
+      SET title = ${video.title}, 
+          description = ${video.description}, 
+          duration = ${video.duration}
+      WHERE id = ${id}
+    `;
+  }
 
-        await sql`insert into videos (id, title, description, duration) values (${videoId}, ${title}, ${description}, ${duration})`
-
-    }
-
-    update(id, video){
-
-    }
-
-    delete(id){
-
-    }
-
+  async delete(id) {
+    await sql`DELETE FROM videos WHERE id = ${id}`;
+  }
 }

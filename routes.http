@@ -3,14 +3,14 @@ Content-type: application/json
 // metadados que sao as configuracoes da minha requisicao
 
 {
-    "title": "video 01",
-    "description": "Esse é o primeiro video",
-    "duration": 180
+  "title": "Introdução ao Fastify",
+  "description": "Aprendendo a criar APIs com Fastify e PostgreSQL",
+  "duration": "00:10:00"
 }
 
 ###
 
-GET http://localhost:3333/videos?search=node
+GET http://localhost:3333/videos
 
 ###
 

@@ -1,5 +1,7 @@
 import { sql } from "./db.js";
 
+sql`DROP TABLE IF EXISTS videos;`.then(() => console.log('Tabela deletada com sucesso!'));
+
 sql`
     CREATE TABLE videos (
         id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,

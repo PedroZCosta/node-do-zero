@@ -1,67 +1,65 @@
-// import { createServer } from 'node:http'
-// import {} from 'node:fs'
-
-// const server = createServer ((request, response) => { //request serve para receber as requisicoes e o responser para responder
-//     response.write("testa") // 
-
-//     return response.end() // termina a requisicao
-// })
-
-// server.listen(3333)
-
-
 import { fastify } from 'fastify'
-import { DatabaseMemory } from './database-memory.js'
+// import { DatabaseMemory } from './database-memory.js'
+import { DatabasePostgres } from './database-postgres.js'
+import { v4 as uuidv4 } from 'uuid';
+
 
 const server = fastify()
 
-const database = new DatabaseMemory()
+const database = new DatabasePostgres()
 
 // Route Prameter
 
-server.post('/videos', (request, reply) => {
-    const { title, description, duration } = request.body
-    
-    database.create({
-        title,
-        description,
-        duration,
-    })
+server.post('/videos', async (request, reply) => {
+    const { title, description, duration } = request.body;
+  
+    if (!title || !description || !duration) {
+      return reply.status(400).send({ error: 'Invalid data' });
+    }
+  
+    try {
+      await database.create('videos', { title, description, duration });
+      return reply.status(201).send({ message: 'Video created successfully' });
+    } catch (error) {
+      console.error(error);
+      return reply.status(500).send({ error: 'Internal Server Error' });
+    }
+  });
 
-    return reply.status(201).send()
-})
+  server.get('/videos', async (request, reply) => {
+    const search = request.query.search;
+    const videos = await database.list(search);
+  
+    // garante que seja um array simples de objetos
+    return reply.status(200).send(videos);
+  });
 
-server.get('/videos', (request) => {
-    const search = request.query.search
-
-    const videos = database.list(search)
-
-    return videos
-})
-
-server.put('/videos/:id', (request, reply) => {
+server.put('/videos/:id', async (request, reply) => {
     const videoID = request.params.id
     const { title, description, duration } = request.body
 
-    database.update(videoID, { 
-        title,
-        description,
-        duration,}, 
-    )
-
-    return reply.status(204).send()
+    try {
+        await database.update(videoID, { title, description, duration })
+        return reply.status(204).send()
+    } catch (error) {
+        console.error(error)
+        return reply.status(500).send({ error: 'Internal Server Error' })
+    }
 })
 
-server.delete('/videos/:id', (request, reply) => {
+server.delete('/videos/:id', async (request, reply) => {
     const videoID = request.params.id
 
-    database.delete(videoID)
-
-    return reply.status(204).send()
-
+    try {
+        await database.delete(videoID)
+        return reply.status(204).send()
+    } catch (error) {
+        console.error(error)
+        return reply.status(500).send({ error: 'Internal Server Error' })
+    }
 })
 
 
 server.listen({
-    port: 3333
+    port: process.env.PORT ?? 3333
 })
